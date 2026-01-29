@@ -91,14 +91,11 @@ export class ExactMultiversXFacilitator implements SchemeNetworkFacilitator {
     const relayedPayload = payload.payload as unknown as ExactMultiversXPayload
     const now = Math.floor(Date.now() / 1000)
 
-
-
     if (
       relayedPayload.validBefore &&
       relayedPayload.validBefore > 0 &&
       now > relayedPayload.validBefore
     ) {
-
       return {
         isValid: false,
         invalidReason: `Payment expired (validBefore: ${relayedPayload.validBefore}, now: ${now})`,
@@ -109,7 +106,6 @@ export class ExactMultiversXFacilitator implements SchemeNetworkFacilitator {
       relayedPayload.validAfter > 0 &&
       now < relayedPayload.validAfter
     ) {
-
       return {
         isValid: false,
         invalidReason: `Payment not yet valid (validAfter: ${relayedPayload.validAfter}, now: ${now})`,
@@ -130,14 +126,12 @@ export class ExactMultiversXFacilitator implements SchemeNetworkFacilitator {
 
       const parts = (relayedPayload.data || '').split('@')
       if (parts.length < 6 || parts[0] !== MULTIVERSX_METHOD_MULTI_TRANSFER) {
-
         return { isValid: false, invalidReason: 'Invalid ESDT transfer data format' }
       }
 
       const destHex = parts[1]
       const destAddr = Address.newFromBech32(expectedReceiver)
       if (destHex !== destAddr.hex()) {
-
         return {
           isValid: false,
           invalidReason: `Receiver mismatch in data (expected ${expectedReceiver}, got hex ${destHex})`,
@@ -147,7 +141,6 @@ export class ExactMultiversXFacilitator implements SchemeNetworkFacilitator {
       const tokenHex = parts[3]
       const tokenStr = Buffer.from(tokenHex, 'hex').toString('utf8')
       if (tokenStr !== asset) {
-
         return {
           isValid: false,
           invalidReason: `Asset mismatch (expected ${asset}, got ${tokenStr})`,
@@ -158,7 +151,6 @@ export class ExactMultiversXFacilitator implements SchemeNetworkFacilitator {
       const amountBi = BigInt('0x' + amountHex)
       const expectedBi = BigInt(expectedAmount)
       if (amountBi < expectedBi) {
-
         return {
           isValid: false,
           invalidReason: `Amount too low (expected ${expectedAmount}, got ${amountBi.toString()})`,
@@ -166,7 +158,6 @@ export class ExactMultiversXFacilitator implements SchemeNetworkFacilitator {
       }
     } else {
       if (relayedPayload.receiver !== expectedReceiver) {
-
         return {
           isValid: false,
           invalidReason: `Receiver mismatch (expected ${expectedReceiver}, got ${relayedPayload.receiver})`,
@@ -176,7 +167,6 @@ export class ExactMultiversXFacilitator implements SchemeNetworkFacilitator {
       const valBi = BigInt(relayedPayload.value)
       const expBi = BigInt(expectedAmount)
       if (valBi < expBi) {
-
         return {
           isValid: false,
           invalidReason: `Amount too low (expected ${expectedAmount}, got ${valBi.toString()})`,
@@ -186,7 +176,6 @@ export class ExactMultiversXFacilitator implements SchemeNetworkFacilitator {
 
     const signatureValid = await this.verifySignature(relayedPayload)
     if (!signatureValid.isValid) {
-
       return signatureValid
     }
 
@@ -280,19 +269,11 @@ export class ExactMultiversXFacilitator implements SchemeNetworkFacilitator {
    * @param provider - The MultiversX API provider to use for simulations
    * @returns A verification response based on simulation results
    */
-  /**
-   * Performs an on-chain simulation of the transaction to verify its validity.
-   *
-   * @param payload - The payload to simulate
-   * @param provider - The MultiversX API provider to use for simulations
-   * @returns A verification response based on simulation results
-   */
   private async verifyViaSimulation(
     payload: ExactMultiversXPayload,
     provider: ApiNetworkProvider,
   ): Promise<VerifyResponse> {
     try {
-
       const transaction = new Transaction({
         nonce: BigInt(payload.nonce),
         value: payload.value,
@@ -328,7 +309,6 @@ export class ExactMultiversXFacilitator implements SchemeNetworkFacilitator {
       }
 
       const simResult = await provider.simulateTransaction(transaction)
-
 
       if (simResult.error) {
         return { isValid: false, invalidReason: `Simulation error: ${simResult.error}` }
@@ -378,20 +358,11 @@ export class ExactMultiversXFacilitator implements SchemeNetworkFacilitator {
       const { TransactionComputer } = await import('@multiversx/sdk-core')
       const txComputer = new TransactionComputer()
       const serializedTx = txComputer.computeBytesForSigning(tx)
-
-
-
       const ed = await import('@noble/ed25519')
-
       const senderAddress = Address.newFromBech32(payload.sender)
       const publicKeyBytes = senderAddress.getPublicKey()
       const signatureBytes = Buffer.from(payload.signature, 'hex')
-
-
-
-
       const isValid = await ed.verifyAsync(signatureBytes, serializedTx, publicKeyBytes)
-
 
       if (!isValid) {
         return { isValid: false, invalidReason: 'Invalid Ed25519 signature' }
