@@ -135,6 +135,7 @@ export function paymentMiddlewareFromHTTPServer(
       case "payment-error":
         // Payment required but not provided or invalid
         const { response } = result;
+
         res.status(response.status);
         Object.entries(response.headers).forEach(([key, value]) => {
           res.setHeader(key, value);
@@ -148,6 +149,7 @@ export function paymentMiddlewareFromHTTPServer(
 
       case "payment-verified":
         // Payment is valid, need to wrap response for settlement
+
         const { paymentPayload, paymentRequirements, declaredExtensions } = result;
 
         // Intercept and buffer all core methods that can commit response to client
@@ -231,15 +233,18 @@ export function paymentMiddlewareFromHTTPServer(
         }
 
         try {
+
           const settleResult = await httpServer.processSettlement(
             paymentPayload,
             paymentRequirements,
             declaredExtensions,
           );
 
+
           // If settlement fails, return an error and do not send the buffered response
           if (!settleResult.success) {
             bufferedCalls = [];
+
             res.status(402).json({
               error: "Settlement failed",
               details: settleResult.errorReason,
@@ -248,7 +253,9 @@ export function paymentMiddlewareFromHTTPServer(
           }
 
           // Settlement succeeded - add headers to response
+
           Object.entries(settleResult.headers).forEach(([key, value]) => {
+
             res.setHeader(key, value);
           });
         } catch (error) {
