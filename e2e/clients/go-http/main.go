@@ -74,11 +74,17 @@ func main() {
 		return
 	}
 
+	mvxScheme, err := multiversx.NewExactMultiversXScheme(mvxSigner, "multiversx:D")
+	if err != nil {
+		outputError(fmt.Sprintf("Failed to create MultiversX scheme: %v", err))
+		return
+	}
+
 	// Create x402 client with fluent API
 	x402Client := x402.Newx402Client().
 		Register("eip155:*", evm.NewExactEvmScheme(evmSigner)).
 		Register("solana:*", svm.NewExactSvmScheme(svmSigner)).
-		Register("multiversx:*", multiversx.NewExactMultiversXScheme(mvxSigner)).
+		Register("multiversx:*", mvxScheme).
 		RegisterV1("base-sepolia", evmv1.NewExactEvmSchemeV1(evmSigner)).
 		RegisterV1("base", evmv1.NewExactEvmSchemeV1(evmSigner)).
 		RegisterV1("solana-devnet", svmv1.NewExactSvmSchemeV1(svmSigner)).

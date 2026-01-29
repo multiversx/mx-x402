@@ -325,6 +325,7 @@ export class ExactMultiversXFacilitator implements SchemeNetworkFacilitator {
       return { isValid: true }
     } catch (e: unknown) {
       const err = e as Error
+
       return { isValid: false, invalidReason: `Simulation exception: ${err.message}` }
     }
   }
@@ -357,13 +358,10 @@ export class ExactMultiversXFacilitator implements SchemeNetworkFacilitator {
       const { TransactionComputer } = await import('@multiversx/sdk-core')
       const txComputer = new TransactionComputer()
       const serializedTx = txComputer.computeBytesForSigning(tx)
-
       const ed = await import('@noble/ed25519')
-
       const senderAddress = Address.newFromBech32(payload.sender)
       const publicKeyBytes = senderAddress.getPublicKey()
       const signatureBytes = Buffer.from(payload.signature, 'hex')
-
       const isValid = await ed.verifyAsync(signatureBytes, serializedTx, publicKeyBytes)
 
       if (!isValid) {
@@ -373,6 +371,7 @@ export class ExactMultiversXFacilitator implements SchemeNetworkFacilitator {
       return { isValid: true, payer: payload.sender }
     } catch (e: unknown) {
       const err = e as Error
+
       return { isValid: false, invalidReason: `Signature verification failed: ${err.message}` }
     }
   }

@@ -71,93 +71,93 @@ console.log(`Using remote facilitator at: ${facilitatorUrl}`);
  * This middleware protects endpoints with $0.001 USDC payment requirements
  * on Base Sepolia and Solana Devnet with bazaar discovery extension.
  */
-app.use(
-  paymentMiddleware(
-    {
-      // Route-specific payment configuration
-      "GET /protected": {
-        accepts: {
-          payTo: EVM_PAYEE_ADDRESS,
-          scheme: "exact",
-          price: "$0.001",
-          network: EVM_NETWORK,
-        },
-        extensions: {
-          ...declareDiscoveryExtension({
-            output: {
-              example: {
-                message: "Protected endpoint accessed successfully",
-                timestamp: "2024-01-01T00:00:00Z",
-              },
-              schema: {
-                properties: {
-                  message: { type: "string" },
-                  timestamp: { type: "string" },
-                },
-                required: ["message", "timestamp"],
-              },
-            },
-          }),
-        },
+const mw = paymentMiddleware(
+  {
+    // Route-specific payment configuration
+    "GET /protected": {
+      accepts: {
+        payTo: EVM_PAYEE_ADDRESS,
+        scheme: "exact",
+        price: "$0.001",
+        network: EVM_NETWORK,
       },
-      "GET /protected-svm": {
-        accepts: {
-          payTo: SVM_PAYEE_ADDRESS,
-          scheme: "exact",
-          price: "$0.001",
-          network: SVM_NETWORK,
-        },
-        extensions: {
-          ...declareDiscoveryExtension({
-            output: {
-              example: {
-                message: "Protected endpoint accessed successfully",
-                timestamp: "2024-01-01T00:00:00Z",
-              },
-              schema: {
-                properties: {
-                  message: { type: "string" },
-                  timestamp: { type: "string" },
-                },
-                required: ["message", "timestamp"],
-              },
+      extensions: {
+        ...declareDiscoveryExtension({
+          output: {
+            example: {
+              message: "Protected endpoint accessed successfully",
+              timestamp: "2024-01-01T00:00:00Z",
             },
-          }),
-        },
+            schema: {
+              properties: {
+                message: { type: "string" },
+                timestamp: { type: "string" },
+              },
+              required: ["message", "timestamp"],
+            },
+          },
+        }),
       },
-      ...(MVX_PAYEE_ADDRESS
-        ? {
-            "GET /protected-mvx": {
-              accepts: {
-                payTo: MVX_PAYEE_ADDRESS,
-                scheme: "exact",
-                price: "$0.001",
-                network: MVX_NETWORK,
-              },
-              extensions: {
-                ...declareDiscoveryExtension({
-                  output: {
-                    example: {
-                      message: "Protected endpoint accessed successfully",
-                      timestamp: "2024-01-01T00:00:00Z",
-                    },
-                    schema: {
-                      properties: {
-                        message: { type: "string" },
-                        timestamp: { type: "string" },
-                      },
-                      required: ["message", "timestamp"],
-                    },
-                  },
-                }),
-              },
-            },
-          }
-        : {}),
     },
-    server, // Pass pre-configured server instance
-  ),
+    "GET /protected-svm": {
+      accepts: {
+        payTo: SVM_PAYEE_ADDRESS,
+        scheme: "exact",
+        price: "$0.001",
+        network: SVM_NETWORK,
+      },
+      extensions: {
+        ...declareDiscoveryExtension({
+          output: {
+            example: {
+              message: "Protected endpoint accessed successfully",
+              timestamp: "2024-01-01T00:00:00Z",
+            },
+            schema: {
+              properties: {
+                message: { type: "string" },
+                timestamp: { type: "string" },
+              },
+              required: ["message", "timestamp"],
+            },
+          },
+        }),
+      },
+    },
+    ...(MVX_PAYEE_ADDRESS
+      ? {
+        "GET /protected-mvx": {
+          accepts: {
+            payTo: MVX_PAYEE_ADDRESS,
+            scheme: "exact",
+            price: "$0.001",
+            network: MVX_NETWORK,
+          },
+          extensions: {
+            ...declareDiscoveryExtension({
+              output: {
+                example: {
+                  message: "Protected endpoint accessed successfully",
+                  timestamp: "2024-01-01T00:00:00Z",
+                },
+                schema: {
+                  properties: {
+                    message: { type: "string" },
+                    timestamp: { type: "string" },
+                  },
+                  required: ["message", "timestamp"],
+                },
+              },
+            }),
+          },
+        },
+      }
+      : {}),
+  },
+  server, // Pass pre-configured server instance
 );
+
+app.use(mw);
 
 /**
  * Protected endpoint - requires payment to access
@@ -236,12 +236,15 @@ app.listen(parseInt(PORT), () => {
 ║  Server:     http://localhost:${PORT}                  ║
 ║  EVM Network:    ${EVM_NETWORK}                         ║
 ║  SVM Network:    ${SVM_NETWORK}                         ║
+║  MVX Network:    ${MVX_NETWORK}                         ║
 ║  EVM Payee:      ${EVM_PAYEE_ADDRESS}                   ║
 ║  SVM Payee:      ${SVM_PAYEE_ADDRESS}                   ║
+║  MVX Payee:      ${MVX_PAYEE_ADDRESS || "not configured"}                   ║
 ║                                                        ║
 ║  Endpoints:                                            ║
 ║  • GET  /protected  (requires $0.001 USDC payment)    ║
 ║  • GET  /protected-svm (requires $0.001 USDC payment) ║
+║  • GET  /protected-mvx (requires 0.001 EGLD payment)  ║
 ║  • GET  /health     (no payment required)             ║
 ║  • POST /close      (shutdown server)                 ║
 ╚════════════════════════════════════════════════════════╝
